@@ -153,11 +153,11 @@ function AppShellLayout() {
       }}
       padding="md"
       styles={{
-        root: { backgroundColor: 'var(--mantine-color-white)' },
-        main: { backgroundColor: 'var(--mantine-color-white)' },
-        header: { backgroundColor: 'var(--mantine-color-white)', borderBottom: '1px solid var(--mantine-color-gray-2)' },
-        navbar: { backgroundColor: 'var(--mantine-color-white)', borderRight: '1px solid var(--mantine-color-gray-2)' },
-        aside: { backgroundColor: 'var(--mantine-color-white)', borderLeft: '1px solid var(--mantine-color-gray-2)' },
+        root: { backgroundColor: 'var(--mantine-color-dark-9)' },
+        main: { backgroundColor: 'var(--mantine-color-dark-9)' },
+        header: { backgroundColor: 'var(--mantine-color-dark-9)', borderBottom: '1px solid var(--mantine-color-dark-8)' },
+        navbar: { backgroundColor: 'var(--mantine-color-dark-9)', borderRight: '1px solid var(--mantine-color-dark-8)' },
+        aside: { backgroundColor: 'var(--mantine-color-dark-9)', borderLeft: '1px solid var(--mantine-color-dark-8)' },
       }}
     >
       <AppShell.Header>
@@ -185,7 +185,7 @@ function AppShellLayout() {
 
 export default function App() {
   return (
-    <MantineProvider theme={theme} defaultColorScheme="light">
+    <MantineProvider theme={theme} defaultColorScheme="dark">
       <HomeworkDataProvider>
         <TimerProvider>
           <AppShellLayout />

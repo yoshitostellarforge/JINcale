@@ -91,8 +91,8 @@ export default function Sidebar() {
       justifyContent: 'space-between',
       height: '100%',
       padding: isFull ? 'var(--mantine-spacing-md)' : 'var(--mantine-spacing-xs)',
-      backgroundColor: 'var(--mantine-color-white)',
-      borderRight: '1px solid var(--mantine-color-gray-3)',
+      backgroundColor: 'var(--mantine-color-dark-9)',
+      borderRight: '1px solid var(--mantine-color-dark-8)',
       boxSizing: 'border-box'
     }}>
       {/* Top and Middle Navigation */}
@@ -144,7 +144,7 @@ export default function Sidebar() {
       </Stack>
 
       {/* Bottom DLC Store Area */}
-      <div style={{ paddingTop: 'var(--mantine-spacing-md)', borderTop: '1px solid var(--mantine-color-gray-3)' }}>
+      <div style={{ paddingTop: 'var(--mantine-spacing-md)', borderTop: '1px solid var(--mantine-color-dark-8)' }}>
         {isFull ? (
           <UnstyledButton
             onClick={() => setActiveTab('dlc')}
@@ -154,7 +154,7 @@ export default function Sidebar() {
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 600,
-              border: activeTab === 'dlc' ? `1px solid ${COLOR.accent}` : '1px solid var(--mantine-color-gray-3)',
+              border: activeTab === 'dlc' ? `1px solid ${COLOR.accent}` : '1px solid var(--mantine-color-dark-8)',
               backgroundColor: activeTab === 'dlc' ? COLOR.accentSoft : 'transparent',
               color: activeTab === 'dlc' ? COLOR.accent : 'var(--mantine-color-dark-3)',
               transition: 'all 0.15s ease'

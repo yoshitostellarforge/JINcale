@@ -18,7 +18,6 @@ import {
   TextInput,
   Title,
   Tooltip,
-  UnstyledButton,
 } from '@mantine/core';
 import {
   ChevronsLeft,
@@ -26,7 +25,7 @@ import {
   Plus,
   Inbox,
 } from 'lucide-react';
-import { AgendaView, Schedule } from '@mantine/schedule';
+import { Schedule } from '@mantine/schedule';
 import { useHomeworkData } from '../../context/useHomeworkData';
 
 // Styles for @mantine/schedule
@@ -37,13 +36,13 @@ const JINCALE_NAVY = '#1D2B4F';
 const JINCALE_NAVY_SOFT = 'rgba(29, 43, 79, 0.08)';
 
 export const COLOR = {
-  bg: 'var(--mantine-color-white)',
-  paper: 'var(--mantine-color-white)',
-  border: 'var(--mantine-color-gray-3)',
-  borderSoft: 'var(--mantine-color-gray-2)',
-  textPrimary: 'var(--mantine-color-black)',
-  textDimmed: 'var(--mantine-color-gray-6)',
-  hoverBg: 'var(--mantine-color-gray-1)',
+  bg: 'var(--mantine-color-dark-9)',
+  paper: 'var(--mantine-color-dark-8)',
+  border: 'var(--mantine-color-dark-7)',
+  borderSoft: 'var(--mantine-color-dark-8)',
+  textPrimary: 'var(--mantine-color-white)',
+  textDimmed: 'var(--mantine-color-dark-3)',
+  hoverBg: 'var(--mantine-color-dark-7)',
   accent: JINCALE_NAVY,
   accentSoft: JINCALE_NAVY_SOFT,
 };
@@ -65,7 +64,7 @@ function buildPrivateMockEvents() {
       title: '数学A 課題提出',
       start: `${today} 19:00:00`,
       end: `${today} 20:00:00`,
-      type: 'my', // 連動のため 'my' に統一
+      type: 'my',
       tag: 'private',
       classId: null,
       isFixed: false,
@@ -89,7 +88,7 @@ function buildPrivateMockEvents() {
       title: '英単語 50個暗記（学習実績）',
       start: `${yesterday} 21:00:00`,
       end: `${yesterday} 22:00:00`,
-      type: 'log', // 連動のため 'log' に統一
+      type: 'log',
       tag: 'private',
       classId: null,
       isFixed: false,
@@ -108,7 +107,7 @@ function buildClassSharedMockEvents(joinedClasses) {
         title: `${cls.name} 定期テスト対策`,
         start: `${day} 10:00:00`,
         end: `${day} 11:30:00`,
-        type: 'class', // 連動のため 'class' に統一
+        type: 'class',
         tag: 'class_shared',
         classId: cls.code,
         isFixed: true,
@@ -117,7 +116,7 @@ function buildClassSharedMockEvents(joinedClasses) {
       },
       {
         id: `class-${cls.code}-optional`,
-        title: `${cls.name} 課題提出`,
+        title: `${cls.name} 課題提出 (任意)`,
         start: `${day} 15:00:00`,
         end: `${day} 16:00:00`,
         type: 'class',
@@ -172,8 +171,8 @@ function JoinClassControl({ joinedClasses, onJoinClass }) {
           onClick={() => setOpened((o) => !o)}
           styles={{
             root: {
-              borderColor: COLOR.accent,
-              color: COLOR.accent,
+              borderColor: 'var(--mantine-color-dark-4)',
+              color: 'var(--mantine-color-white)',
             },
           }}
         >
@@ -181,9 +180,9 @@ function JoinClassControl({ joinedClasses, onJoinClass }) {
         </Button>
       </Popover.Target>
 
-      <Popover.Dropdown style={{ width: 260 }}>
+      <Popover.Dropdown style={{ width: 260, backgroundColor: 'var(--mantine-color-dark-8)', borderColor: 'var(--mantine-color-dark-7)' }}>
         <Stack gap="xs">
-          <Text size="sm" fw={600}>
+          <Text size="sm" fw={600} c="white">
             認証コードでクラスに参加
           </Text>
           <TextInput
@@ -198,13 +197,13 @@ function JoinClassControl({ joinedClasses, onJoinClass }) {
               if (e.key === 'Enter') handleSubmit();
             }}
             error={error}
-            styles={{ input: { fontFamily: 'monospace', letterSpacing: '2px' } }}
+            styles={{ input: { fontFamily: 'monospace', letterSpacing: '2px', backgroundColor: 'var(--mantine-color-dark-9)', color: 'white', borderColor: 'var(--mantine-color-dark-6)' } }}
           />
           <Button
             fullWidth
             size="xs"
             onClick={handleSubmit}
-            styles={{ root: { backgroundColor: COLOR.accent } }}
+            styles={{ root: { backgroundColor: 'var(--mantine-color-dark-6)' } }}
           >
             参加する
           </Button>
@@ -214,14 +213,18 @@ function JoinClassControl({ joinedClasses, onJoinClass }) {
   );
 }
 
-// Named export for App.jsx to place in AppShell.Aside
 export function AsideOptionTray({ selectedClasses, folded, onToggleFold }) {
+  // Build optional mock items (option予定) for active tray display
+  const optionalMockEvents = useMemo(() => {
+    return buildClassSharedMockEvents(selectedClasses).filter(e => !e.isFixed);
+  }, [selectedClasses]);
+
   return (
     <Stack gap={0} h="100%">
       <Group
         justify={folded ? 'center' : 'space-between'}
         p="sm"
-        style={{ borderBottom: `1px solid ${COLOR.borderSoft}`, flexShrink: 0 }}
+        style={{ borderBottom: '1px solid var(--mantine-color-dark-8)', flexShrink: 0 }}
       >
         {!folded && (
           <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.5px' }}>
@@ -237,7 +240,7 @@ export function AsideOptionTray({ selectedClasses, folded, onToggleFold }) {
             offLabel={<ChevronsLeft size={12} />}
             color="dark"
             styles={{
-              track: { backgroundColor: folded ? undefined : COLOR.accent, borderColor: folded ? undefined : COLOR.accent },
+              track: { backgroundColor: folded ? undefined : 'var(--mantine-color-dark-6)', borderColor: folded ? undefined : 'var(--mantine-color-dark-6)' },
             }}
           />
         </Tooltip>
@@ -260,31 +263,45 @@ export function AsideOptionTray({ selectedClasses, folded, onToggleFold }) {
                 variant="separated"
                 styles={{
                   item: {
-                    backgroundColor: COLOR.paper,
-                    border: `1px solid ${COLOR.borderSoft}`,
+                    backgroundColor: 'var(--mantine-color-dark-8)',
+                    borderColor: 'var(--mantine-color-dark-7)',
                   },
                   control: { padding: '10px 12px' },
                 }}
               >
-                {selectedClasses.map((cls) => (
-                  <Accordion.Item key={cls.id} value={cls.id}>
-                    <Accordion.Control>
-                      <Group gap={8} wrap="nowrap">
-                        <Text size="sm" fw={600} lineClamp={1}>
-                          {cls.name}
-                        </Text>
-                        <Badge size="xs" variant="light" color="gray">
-                          {cls.code}
-                        </Badge>
-                      </Group>
-                    </Accordion.Control>
-                    <Accordion.Panel>
-                      <Text size="xs" c="dimmed">
-                        このクラスの option 予定はまだありません。
-                      </Text>
-                    </Accordion.Panel>
-                  </Accordion.Item>
-                ))}
+                {selectedClasses.map((cls) => {
+                  const classOptions = optionalMockEvents.filter(e => e.classId === cls.code);
+                  return (
+                    <Accordion.Item key={cls.id} value={cls.id}>
+                      <Accordion.Control>
+                        <Group gap={8} wrap="nowrap">
+                          <Text size="sm" fw={600} lineClamp={1} c="white">
+                            {cls.name}
+                          </Text>
+                          <Badge size="xs" variant="light" color="gray">
+                            {cls.code}
+                          </Badge>
+                        </Group>
+                      </Accordion.Control>
+                      <Accordion.Panel>
+                        {classOptions.length === 0 ? (
+                          <Text size="xs" c="dimmed">
+                            このクラスの option 予定はまだありません。
+                          </Text>
+                        ) : (
+                          <Stack gap={6}>
+                            {classOptions.map(opt => (
+                              <Group key={opt.id} justify="space-between" style={{ padding: '6px 8px', border: '1px solid var(--mantine-color-dark-7)', borderRadius: '4px', backgroundColor: 'var(--mantine-color-dark-9)' }}>
+                                <Text size="xs" c="white" fw={500}>{opt.title}</Text>
+                                <Badge size="9px" variant="dot" color="blue">任意</Badge>
+                              </Group>
+                            ))}
+                          </Stack>
+                        )}
+                      </Accordion.Panel>
+                    </Accordion.Item>
+                  );
+                })}
               </Accordion>
             )}
           </Box>
@@ -302,6 +319,7 @@ export default function MainCalendarContainer() {
     setSelectedClassIds,
     handleJoinClass,
     currentCalendarMode,
+    setCurrentCalendarMode,
   } = useHomeworkData();
 
   const multiSelectData = useMemo(
@@ -316,14 +334,13 @@ export default function MainCalendarContainer() {
 
   // Combine mock data and state events
   const allEvents = useMemo(() => {
-    // HomeworkDataContext value is raw, but we map format
     const contextEventsFormatted = myEvents.map(e => ({
       id: e.id,
       title: e.title,
       start: dayjs(e.start).format('YYYY-MM-DD HH:mm:ss'),
       end: dayjs(e.end).format('YYYY-MM-DD HH:mm:ss'),
       type: e.type,
-      tag: 'private', // map tag type
+      tag: 'private',
       classId: null,
       isFixed: false,
       color: e.type === 'my' ? EVENT_PALETTE.planPrivate : (e.type === 'log' ? EVENT_PALETTE.achievementPrivate : EVENT_PALETTE.classShared),
@@ -352,12 +369,9 @@ export default function MainCalendarContainer() {
   const [scheduleView, setScheduleView] = useState('week');
   const [scheduleDate, setScheduleDate] = useState(dayjs().format('YYYY-MM-DD'));
 
-  const agendaRangeStart = dayjs(scheduleDate).startOf('month').format('YYYY-MM-DD');
-  const agendaRangeEnd = dayjs(scheduleDate).endOf('month').format('YYYY-MM-DD');
-
   return (
     <Stack gap="md" style={{ height: 'calc(100vh - 60px - 32px)' }}>
-      {/* Upper Area: Class selection, View selection, Class join control */}
+      {/* Upper Area: Class selection, Filter selection, Class join control */}
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
         <Box style={{ flex: 1, minWidth: 260, maxWidth: 480 }}>
           <MultiSelect
@@ -370,24 +384,26 @@ export default function MainCalendarContainer() {
             clearable
             disabled={joinedClasses.length === 0}
             styles={{
-              input: { borderColor: COLOR.border },
+              input: { borderColor: 'var(--mantine-color-dark-7)', backgroundColor: 'var(--mantine-color-dark-8)', color: 'white' },
+              label: { color: 'var(--mantine-color-dark-2)' }
             }}
           />
         </Box>
 
+        {/* Display mode filters (すべて, 予定, クラス, 実績) placed in the main view area */}
         <SegmentedControl
-          value={scheduleView}
-          onChange={setScheduleView}
+          value={currentCalendarMode}
+          onChange={setCurrentCalendarMode}
           data={[
-            { label: '日', value: 'day' },
-            { label: '週', value: 'week' },
-            { label: '月', value: 'month' },
-            { label: 'アジェンダ', value: 'agenda' },
+            { label: 'すべて', value: 'all' },
+            { label: '予定', value: 'my' },
+            { label: 'クラス', value: 'class' },
+            { label: '実績', value: 'log' },
           ]}
           styles={{
-            root: { backgroundColor: 'var(--mantine-color-gray-0)', border: `1px solid ${COLOR.border}` },
-            indicator: { backgroundColor: COLOR.accent },
-            label: { fontFamily: 'var(--mantine-font-family-monospace)' },
+            root: { backgroundColor: 'var(--mantine-color-dark-8)', border: '1px solid var(--mantine-color-dark-7)' },
+            indicator: { backgroundColor: 'var(--mantine-color-dark-6)' },
+            label: { fontFamily: 'var(--mantine-font-family-monospace)', color: 'white' },
           }}
         />
 
@@ -411,7 +427,7 @@ export default function MainCalendarContainer() {
         ))}
       </Group>
 
-      <Divider color={COLOR.borderSoft} />
+      <Divider color="var(--mantine-color-dark-8)" />
 
       {/* Calendar Area (@mantine/schedule) */}
       <Box className="jincale-schedule" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -423,6 +439,10 @@ export default function MainCalendarContainer() {
             font-family: var(--mantine-font-family-monospace);
             font-variant-numeric: tabular-nums;
           }
+          /* Custom overrides for dark mode Schedule components */
+          .jincale-schedule .fc {
+            --fc-border-color: var(--mantine-color-dark-7);
+          }
         `}</style>
 
         <Paper
@@ -433,32 +453,22 @@ export default function MainCalendarContainer() {
             flex: 1,
             minHeight: 0,
             overflow: 'auto',
-            borderColor: COLOR.border,
-            backgroundColor: COLOR.paper,
+            borderColor: 'var(--mantine-color-dark-7)',
+            backgroundColor: 'var(--mantine-color-dark-9)',
           }}
         >
-          {scheduleView === 'agenda' ? (
-            <Box p="md">
-              <AgendaView
-                rangeStart={agendaRangeStart}
-                rangeEnd={agendaRangeEnd}
-                events={visibleEvents}
-                labels={{ noEvents: '表示できる予定がありません' }}
-              />
-            </Box>
-          ) : (
-            <Schedule
-              view={scheduleView}
-              onViewChange={setScheduleView}
-              date={scheduleDate}
-              onDateChange={setScheduleDate}
-              defaultView="week"
-              events={visibleEvents}
-              radius={0}
-              dayViewProps={{ startTime: '07:00:00', endTime: '22:00:00' }}
-              weekViewProps={{ startTime: '07:00:00', endTime: '22:00:00' }}
-            />
-          )}
+          <Schedule
+            view={scheduleView}
+            onViewChange={setScheduleView}
+            date={scheduleDate}
+            onDateChange={setScheduleDate}
+            defaultView="week"
+            events={visibleEvents}
+            radius={0}
+            withAgenda={true}
+            dayViewProps={{ startTime: '07:00:00', endTime: '22:00:00' }}
+            weekViewProps={{ startTime: '07:00:00', endTime: '22:00:00' }}
+          />
         </Paper>
       </Box>
     </Stack>
