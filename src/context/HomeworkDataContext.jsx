@@ -41,6 +41,16 @@ const DUMMY_EVENTS = [
   }
 ];
 
+const DUMMY_SUBJECTS = ['数学', '英語', '理科', '社会', '国語', '情報'];
+const DUMMY_TEACHERS = ['田中', '佐藤', '鈴木', '高橋', '伊藤', '渡辺'];
+
+function simulateClassLookup(code) {
+  const seed = code.split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  const subject = DUMMY_SUBJECTS[seed % DUMMY_SUBJECTS.length];
+  const teacher = DUMMY_TEACHERS[(seed * 7) % DUMMY_TEACHERS.length];
+  return `${subject}（${teacher}先生）`;
+}
+
 export function HomeworkDataProvider({ children }) {
   // 1. myEvents: State & Persistence
   const [myEvents, setMyEvents] = useState(() => {
@@ -62,6 +72,25 @@ export function HomeworkDataProvider({ children }) {
     return saved ? JSON.parse(saved) : { ai: false, gantt: false, thinking: false };
   });
 
+  // 5. joinedClasses: State & Persistence
+  const [joinedClasses, setJoinedClasses] = useState(() => {
+    try {
+      const saved = localStorage.getItem('jincale_joined_classes');
+      return saved ? JSON.parse(saved) : [];
+    } catch (err) {
+      return [];
+    }
+  });
+
+  // 6. selectedClassIds: State
+  const [selectedClassIds, setSelectedClassIds] = useState([]);
+
+  // 7. navState: State ('full' | 'mini' | 'collapsed')
+  const [navState, setNavState] = useState('full');
+
+  // 8. asideFolded: State
+  const [asideFolded, setAsideFolded] = useState(false);
+
   // Save to LocalStorage when changed
   useEffect(() => {
     localStorage.setItem('jincale_events', JSON.stringify(myEvents));
@@ -74,6 +103,10 @@ export function HomeworkDataProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('jincale_unlocked_dlcs', JSON.stringify(unlockedDLCs));
   }, [unlockedDLCs]);
+
+  useEffect(() => {
+    localStorage.setItem('jincale_joined_classes', JSON.stringify(joinedClasses));
+  }, [joinedClasses]);
 
   // Functions
   const addEvent = (title, tag, customProps = {}) => {
@@ -124,6 +157,17 @@ export function HomeworkDataProvider({ children }) {
     }));
   };
 
+  const handleJoinClass = (code) => {
+    const newClass = {
+      id: `cls_${code}_${Date.now()}`,
+      code,
+      name: simulateClassLookup(code),
+    };
+    setJoinedClasses((prev) => [...prev, newClass]);
+    // 参加直後は表示対象に自動で含める
+    setSelectedClassIds((prev) => [...prev, newClass.id]);
+  };
+
   return (
     <HomeworkDataContext.Provider value={{
       myEvents,
@@ -136,7 +180,16 @@ export function HomeworkDataProvider({ children }) {
       addEvent,
       deleteEvent,
       toggleTodo,
-      addStudyLog
+      addStudyLog,
+      joinedClasses,
+      setJoinedClasses,
+      selectedClassIds,
+      setSelectedClassIds,
+      navState,
+      setNavState,
+      asideFolded,
+      setAsideFolded,
+      handleJoinClass
     }}>
       {children}
     </HomeworkDataContext.Provider>

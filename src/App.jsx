@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import '@mantine/core/styles.css';
 import { MantineProvider, AppShell, Grid, Card, Title, Text, Button, Stack } from '@mantine/core';
 import { theme } from './theme';
@@ -6,7 +6,7 @@ import { HomeworkDataProvider, useHomeworkData } from './context/HomeworkDataCon
 import { TimerProvider } from './context/TimerContext';
 import Header from './components/common/Header';
 import Sidebar from './components/common/Sidebar';
-import CalendarContainer from './components/calendar/CalendarContainer';
+import MainCalendarContainer, { AsideOptionTray } from './components/calendar/MainCalendarContainer';
 import TodoList from './components/todo/TodoList';
 import TimerWidget from './components/timer/TimerWidget';
 import TimerLadderPage from './components/timer/TimerLadderPage';
@@ -16,7 +16,7 @@ function MainContent() {
 
   switch (activeTab) {
     case 'calendar':
-      return <CalendarContainer />;
+      return <MainCalendarContainer />;
 
     case 'todo':
       return <TodoList />;
@@ -121,33 +121,74 @@ function MainContent() {
   }
 }
 
+function AppShellLayout() {
+  const {
+    activeTab,
+    navState,
+    asideFolded,
+    setAsideFolded,
+    selectedClassIds,
+    joinedClasses
+  } = useHomeworkData();
+
+  const isAsideVisible = activeTab === 'calendar' && selectedClassIds.length > 0;
+
+  const selectedClasses = useMemo(
+    () => joinedClasses.filter((c) => selectedClassIds.includes(c.id)),
+    [joinedClasses, selectedClassIds]
+  );
+
+  return (
+    <AppShell
+      header={{ height: 60 }}
+      navbar={{
+        width: navState === 'full' ? 232 : 76,
+        breakpoint: 'sm',
+        collapsed: { mobile: navState === 'collapsed', desktop: navState === 'collapsed' },
+      }}
+      aside={{
+        width: asideFolded ? 56 : 320,
+        breakpoint: 'sm',
+        collapsed: { mobile: !isAsideVisible, desktop: !isAsideVisible },
+      }}
+      padding="md"
+      styles={{
+        root: { backgroundColor: 'var(--mantine-color-white)' },
+        main: { backgroundColor: 'var(--mantine-color-white)' },
+        header: { backgroundColor: 'var(--mantine-color-white)', borderBottom: '1px solid var(--mantine-color-gray-2)' },
+        navbar: { backgroundColor: 'var(--mantine-color-white)', borderRight: '1px solid var(--mantine-color-gray-2)' },
+        aside: { backgroundColor: 'var(--mantine-color-white)', borderLeft: '1px solid var(--mantine-color-gray-2)' },
+      }}
+    >
+      <AppShell.Header>
+        <Header />
+      </AppShell.Header>
+
+      <AppShell.Navbar>
+        <Sidebar />
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <MainContent />
+      </AppShell.Main>
+
+      <AppShell.Aside>
+        <AsideOptionTray
+          selectedClasses={selectedClasses}
+          folded={asideFolded}
+          onToggleFold={() => setAsideFolded((f) => !f)}
+        />
+      </AppShell.Aside>
+    </AppShell>
+  );
+}
+
 export default function App() {
   return (
-    <MantineProvider theme={theme} defaultColorScheme="dark">
+    <MantineProvider theme={theme} defaultColorScheme="light">
       <HomeworkDataProvider>
         <TimerProvider>
-          <AppShell
-            header={{ height: 60 }}
-            navbar={{ width: 260, breakpoint: 'sm' }}
-            padding="md"
-          >
-            <AppShell.Header style={{
-              backgroundColor: 'var(--mantine-color-dark-9)',
-              borderBottom: '1px solid var(--mantine-color-dark-8)'
-            }}>
-              <Header />
-            </AppShell.Header>
-
-            <AppShell.Navbar>
-              <Sidebar />
-            </AppShell.Navbar>
-
-            <AppShell.Main>
-              <MainContent />
-            </AppShell.Main>
-          </AppShell>
-
-          {/* Floating / fullscreen pomodoro timer, rendered above everything */}
+          <AppShellLayout />
           <TimerWidget />
         </TimerProvider>
       </HomeworkDataProvider>

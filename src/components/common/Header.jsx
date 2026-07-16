@@ -1,10 +1,12 @@
 import React from 'react';
-import { Group, Text, Button, UnstyledButton } from '@mantine/core';
-import { Clock } from 'lucide-react';
+import { Group, Text, Button, UnstyledButton, ActionIcon, Tooltip } from '@mantine/core';
+import { Clock, Menu as MenuIcon } from 'lucide-react';
 import { useTimer, formatTime, WORK_MINUTES } from '../../context/useTimer';
+import { useHomeworkData } from '../../context/useHomeworkData';
 
 export default function Header() {
   const { phase, secondsLeft, isCountUp, countUpSeconds, startPomodoro, setMode } = useTimer();
+  const { navState, setNavState } = useHomeworkData();
 
   const isIdle = phase === 'idle';
   const timeStr = isIdle
@@ -20,31 +22,60 @@ export default function Header() {
     }
   };
 
+  const toggleNav = () => {
+    setNavState((prev) => {
+      if (prev === 'full') return 'mini';
+      if (prev === 'mini') return 'collapsed';
+      return 'full';
+    });
+  };
+
   return (
     <Group justify="space-between" h="100%" px="md">
-      <Group gap="xs">
-        <div style={{
-          width: '28px',
-          height: '28px',
-          backgroundColor: 'var(--mantine-color-black)',
-          color: 'var(--mantine-color-white)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: '900',
-          fontSize: '14px',
-          borderRadius: '4px'
-        }}>
-          J
-        </div>
-        <div>
-          <Text size="sm" fw={700} c="bright" style={{ letterSpacing: '0.5px' }}>
-            JINcale
-          </Text>
-          <Text size="9px" c="dimmed" style={{ letterSpacing: '1px', textTransform: 'uppercase' }}>
-            AI Homework & Focus Hub
-          </Text>
-        </div>
+      <Group gap="sm">
+        <Tooltip
+          label={
+            navState === 'full'
+              ? 'アイコンのみに折りたたむ'
+              : navState === 'mini'
+                ? 'サイドバーを完全に隠す'
+                : 'サイドバーを開く'
+          }
+        >
+          <ActionIcon
+            variant="subtle"
+            color="dark"
+            onClick={toggleNav}
+            aria-label="サイドバー開閉"
+          >
+            <MenuIcon size={18} />
+          </ActionIcon>
+        </Tooltip>
+
+        <Group gap="xs">
+          <div style={{
+            width: '28px',
+            height: '28px',
+            backgroundColor: 'var(--mantine-color-black)',
+            color: 'var(--mantine-color-white)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: '900',
+            fontSize: '14px',
+            borderRadius: '4px'
+          }}>
+            J
+          </div>
+          <div>
+            <Text size="sm" fw={700} c="bright" style={{ letterSpacing: '0.5px' }}>
+              JINcale
+            </Text>
+            <Text size="9px" c="dimmed" style={{ letterSpacing: '1px', textTransform: 'uppercase' }}>
+              AI Homework & Focus Hub
+            </Text>
+          </div>
+        </Group>
       </Group>
 
       {/* Pomodoro-linked Timer Shortcut */}
